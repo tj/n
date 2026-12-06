@@ -750,11 +750,18 @@ activate() {
   fi
 
   # bin
-  mkdir -p "$N_PREFIX/bin"
-  # Remove old node to avoid potential problems with firewall getting confused on Darwin by overwrite.
-  rm -f "$N_PREFIX/bin/node"
-  # Copy bin items by hand, in case user has installed global npm modules into cache.
-  cp -f "$dir/bin/node" "$N_PREFIX/bin"
+  mkdir -p "$N_PREFIX/bin" || abort "failed to create $N_PREFIX/bin"
+  # Replace the inode to avoid confusing Darwin's firewall. Stage on the same
+  # filesystem and leave the old executable in place until the copy succeeds.
+  local staged_bin
+  staged_bin="$(mktemp -d "$N_PREFIX/bin/.n-node.XXXXXXXX")" || abort "failed to stage node in $N_PREFIX/bin"
+  if ! cp -f "$dir/bin/node" "$staged_bin/" || ! mv -f "$staged_bin/node" "$N_PREFIX/bin/"; then
+    rm -f "$staged_bin/node"
+    rmdir "$staged_bin"
+    abort "failed to install node at $installed_node"
+  fi
+  rmdir "$staged_bin"
+  # Copy other bin items by hand, in case user has installed global npm modules into cache.
   [[ -e "$dir/bin/node-waf" ]] && cp -f "$dir/bin/node-waf" "$N_PREFIX/bin" # v0.8.x
   if [[ -z "${N_PRESERVE_COREPACK}" ]]; then
     [[ -e "$dir/bin/corepack" ]] && cp -fR "$dir/bin/corepack" "$N_PREFIX/bin" # from 16.9.0
