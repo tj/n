@@ -43,18 +43,6 @@ function setup() {
   rm -rf "${TMP_PREFIX_DIR}"
 }
 
-@test "which: rejects a cached version whose download is incomplete" {
-  local target_version="20.1.0"
-  export N_PREFIX="$BATS_TEST_TMPDIR/prefix"
-  local cache="$N_PREFIX/n/versions/node/$target_version"
-  mkdir -p "$cache"
-  touch "$cache/n.lock"
-
-  run n --offline which "$target_version"
-  assert_failure
-  assert_output --partial "not in downloads cache"
-}
-
 @test "install: cache prefix" {
   readonly N_CACHE_PREFIX="$(mktemp -d)"
   readonly TARGET_VERSION="18.16.1"
@@ -71,4 +59,16 @@ function setup() {
   [ ! -d "${N_PREFIX}/n/versions/node/${TARGET_VERSION}" ]
 
   rm -rf "${TMP_PREFIX_DIR}" "${N_CACHE_PREFIX}"
+}
+
+@test "which: rejects a cached version whose download is incomplete" {
+  local target_version="20.1.0"
+  export N_PREFIX="$BATS_TEST_TMPDIR/prefix"
+  local cache="$N_PREFIX/n/versions/node/$target_version"
+  mkdir -p "$cache"
+  touch "$cache/n.lock"
+
+  run n --offline which "$target_version"
+  assert_failure
+  assert_output --partial "not in downloads cache"
 }
