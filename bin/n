@@ -975,10 +975,10 @@ function find_cached_version() {
 
   update_mirror_settings_for_version "$1"
   g_cached_version="${CACHE_DIR}/${g_mirror_folder_name}/${version}"
-  if [[ ! -d "${g_cached_version}" && "${DOWNLOAD}" == "true" ]]; then
-    (install "${version}")
+  if [[ "${DOWNLOAD}" == "true" ]] && [[ ! -d "${g_cached_version}" || -e "${g_cached_version}/n.lock" ]]; then
+    (install "${version}") || exit $?
   fi
-  [[ -d "${g_cached_version}" ]] || abort "'$1' (${version}) not in downloads cache"
+  [[ -d "${g_cached_version}" && ! -e "${g_cached_version}/n.lock" ]] || abort "'$1' (${version}) not in downloads cache"
 }
 
 
