@@ -1387,6 +1387,10 @@ function display_local_versions() {
     match="${version//\./\.}"
     # Avoid 1.2 matching 1.23
     match="^node/${match}[^0-9]"
+  elif [[ "${version}" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+-alpha(\.[0-9]+){0,2}$ ]]; then
+    version="${version#v}"
+    # Require a component boundary, so alpha.0.1 cannot match alpha.0.11.
+    match="^node/${version//./\\.}\."
   # elif is_lts_codename "${version}"; then
   # see if demand
   elif is_download_folder "${version}"; then
