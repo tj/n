@@ -1381,7 +1381,7 @@ function display_local_versions() {
   elif is_exact_numeric_version "${version}"; then
     # Quote any dots in version so they are literal for expression
     match="^node/${version//\./\.}"
-  elif is_numeric_version "${version}"; then
+  elif is_numeric_version "${version}" || is_alpha_version "${version}"; then
     version="${version#v}"
     # Quote any dots in version so they are literal for expression
     match="${version//\./\.}"
@@ -1439,21 +1439,15 @@ function display_remote_versions() {
     # Use simple numeric match to match "v26.0.0" and not alphas like "v27.0.0-alpha.0.0.0"
     # Expecting one or the other.
     match="^v[0-9]+\.[0-9]+\.[0-9]+${TAB_CHAR}"
-  elif is_numeric_version "${version}"; then
+  elif is_numeric_version "${version}" || is_alpha_version "${version}"; then
     version="v${version#v}"
     # Avoid restriction message if exact version
-    is_exact_numeric_version "${version}" && match_count=1
+    if is_exact_numeric_version "${version}" || is_exact_alpha_version "${version}"; then
+      match_count=1
+    fi
     # Quote any dots in version so they are literal for expression
     match="${version//\./\.}"
     # Avoid 1.2 matching 1.23
-    match="^${match}[^0-9]"
-  elif is_alpha_version "${version}"; then
-    version="v${version#v}"
-    # Avoid restriction message if exact version
-    is_exact_alpha_version "${version}" && match_count=1
-    # Quote any dots in version so they are literal for expression
-    match="${version//\./\.}"
-    # Avoid -alpha.1 matching -alpha.12
     match="^${match}[^0-9]"
   elif is_lts_codename "${version}"; then
     # Capitalise (could alternatively make grep case insensitive)
